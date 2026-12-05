@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="confirmation-card">
+    {% if booking.status == 'confirmed' %}
+    <div class="confirmation-icon">&#10003;</div>
+    <h1>Booking Confirmed!</h1>
+    {% elif booking.status == 'cancelled' %}
+    <div class="verify-invalid">&#10007;</div>
+    <h1>Booking Cancelled</h1>
+    {% else %}
+    <h1>Booking #{{ booking.id }}</h1>
+    {% endif %}
+
+    <p class="booking-id">Booking #{{ booking.id }}</p>
+
+    <div class="confirmation-details">
+        <h2>{{ booking.showtime.movie.title }}</h2>
+        <p>{{ booking.showtime.start_time.strftime('%a, %d %b %Y at %I:%M %p') }}</p>
+        <p>{{ booking.showtime.screen.theater.name }} — {{ booking.showtime.screen.name }}</p>
+        <p><strong>Seats:</strong> {{ booking.seat_labels() | join(', ') }}</p>
+        <p><strong>Total Paid:</strong> ₹{{ '%.0f'|format(booking.total_amount) }}</p>
+        <p><strong>Payment:</strong> {{ booking.payment_status | capitalize }}</p>
+        <p class="meta">Booked on {{ booking.booked_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+        {% if booking.cancelled_at %}
+        <p class="meta">Cancelled on {{ booking.cancelled_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+        {% endif %}
+    </div>
+
+    {% if qr_data and booking.status == 'confirmed' %}
+    <div class="qr-section">
+        <h3>Your Ticket QR Code</h3>
+        <p class="meta">Show this at the theater entrance</p>
+        <img src="data:image/png;base64,{{ qr_data }}" alt="Ticket QR Code" class="qr-image">
+    </div>
+    {% endif %}
+
+    <div class="confirmation-actions">
+        {% if booking.can_cancel(cancellation_hours) %}
+        <form method="POST" action="{{ url_for('bookings.cancel', booking_id=booking.id) }}" onsubmit="return confirm('Cancel this booking?');">
+            <button type="submit" class="btn btn-danger">Cancel Booking</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-primary">My Bookings</a>
+        <a href="{{ url_for('movies.index') }}" class="btn btn-outline">Browse More Movies</a>
+    </div>
+</div>
+{% endblock %}

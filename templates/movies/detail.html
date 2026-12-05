@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+<div class="movie-detail">
+    <div class="movie-detail-poster">
+        {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+        {% else %}
+            <div class="poster-placeholder large">{{ movie.title[0] }}</div>
+        {% endif %}
+    </div>
+    <div class="movie-detail-info">
+        <h1>{{ movie.title }}</h1>
+        <p class="meta">{{ movie.genre }} &bull; {{ movie.duration }} min &bull; {{ movie.rating }}</p>
+        {% if movie.release_date %}
+            <p class="meta">Release: {{ movie.release_date.strftime('%d %b %Y') }}</p>
+        {% endif %}
+        <p class="description">{{ movie.description }}</p>
+    </div>
+</div>
+
+<section class="showtimes-section">
+    <h2>Available Showtimes</h2>
+    {% if showtimes %}
+    <div class="showtimes-list">
+        {% for show in showtimes %}
+        <div class="showtime-card">
+            <div>
+                <strong>{{ show.start_time.strftime('%a, %d %b %Y') }}</strong>
+                <p>{{ show.start_time.strftime('%I:%M %p') }}</p>
+                <p class="meta">{{ show.screen.theater.name }} — {{ show.screen.name }}</p>
+            </div>
+            <div class="showtime-action">
+                <span class="price">₹{{ '%.0f'|format(show.price) }}</span>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('bookings.seat_selection', showtime_id=show.id) }}" class="btn btn-primary">Select Seats</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login', next=url_for('bookings.seat_selection', showtime_id=show.id)) }}" class="btn btn-primary">Login to Book</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No showtimes scheduled for this movie.</p>
+    {% endif %}
+</section>
+
+<a href="{{ url_for('movies.index') }}" class="back-link">&larr; Back to movies</a>
+{% endblock %}

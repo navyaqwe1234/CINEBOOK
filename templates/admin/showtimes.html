@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Showtimes{% endblock %}
+
+{% block content %}
+<h1>Manage Showtimes</h1>
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">&larr; Dashboard</a>
+
+<div class="admin-layout">
+    <section class="admin-form-section">
+        <h2>Add Showtime</h2>
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label for="movie_id">Movie</label>
+                <select id="movie_id" name="movie_id" required>
+                    <option value="">Select movie</option>
+                    {% for movie in movies %}
+                    <option value="{{ movie.id }}">{{ movie.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="screen_id">Screen</label>
+                <select id="screen_id" name="screen_id" required>
+                    <option value="">Select screen</option>
+                    {% for screen in screens %}
+                    <option value="{{ screen.id }}">{{ screen.theater.name }} — {{ screen.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_time">Start Time</label>
+                    <input type="datetime-local" id="start_time" name="start_time" required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price (₹)</label>
+                    <input type="number" id="price" name="price" min="1" step="0.01" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Showtime</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Scheduled Showtimes</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Screen</th>
+                        <th>Time</th>
+                        <th>Price</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for show in showtimes %}
+                    <tr>
+                        <td>{{ show.movie.title }}</td>
+                        <td>{{ show.screen.theater.name }} — {{ show.screen.name }}</td>
+                        <td>{{ show.start_time.strftime('%d %b %Y, %I:%M %p') }}</td>
+                        <td>₹{{ '%.0f'|format(show.price) }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_showtime', showtime_id=show.id) }}" onsubmit="return confirm('Delete this showtime?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No showtimes yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-number">{{ stats.movies }}</span>
+        <span class="stat-label">Movies</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ stats.theaters }}</span>
+        <span class="stat-label">Theaters</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ stats.screens }}</span>
+        <span class="stat-label">Screens</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ stats.showtimes }}</span>
+        <span class="stat-label">Showtimes</span>
+    </div>
+</div>
+
+<div class="admin-links">
+    <a href="{{ url_for('admin.manage_movies') }}" class="admin-link-card">Manage Movies</a>
+    <a href="{{ url_for('admin.manage_theaters') }}" class="admin-link-card">Manage Theaters</a>
+    <a href="{{ url_for('admin.manage_showtimes') }}" class="admin-link-card">Manage Showtimes</a>
+</div>
+{% endblock %}

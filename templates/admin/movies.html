@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Movies{% endblock %}
+
+{% block content %}
+<h1>Manage Movies</h1>
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">&larr; Dashboard</a>
+
+<div class="admin-layout">
+    <section class="admin-form-section">
+        <h2>Add New Movie</h2>
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3" required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <input type="text" id="genre" name="genre" required>
+                </div>
+                <div class="form-group">
+                    <label for="duration">Duration (min)</label>
+                    <input type="number" id="duration" name="duration" min="1" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="rating">Rating</label>
+                    <select id="rating" name="rating">
+                        <option value="U">U</option>
+                        <option value="UA" selected>UA</option>
+                        <option value="A">A</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="poster_url">Poster URL</label>
+                    <input type="url" id="poster_url" name="poster_url" placeholder="https://...">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Movie</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Existing Movies</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in movies %}
+                    <tr>
+                        <td>{{ movie.title }}</td>
+                        <td>{{ movie.genre }}</td>
+                        <td>{{ movie.duration }} min</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_movie', movie_id=movie.id) }}" onsubmit="return confirm('Delete this movie?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4">No movies yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

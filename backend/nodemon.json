@@ -1,0 +1,4 @@
+{
+  "ignore": ["data/*", "data/**", "*.json", ".cinebook-data/*"],
+  "ext": "js,mjs,cjs"
+}

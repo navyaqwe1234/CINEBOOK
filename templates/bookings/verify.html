@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Verification{% endblock %}
+
+{% block content %}
+<div class="verify-card">
+    {% if valid %}
+    <div class="confirmation-icon">&#10003;</div>
+    <h1>Valid Ticket</h1>
+    <p class="meta">Booking #{{ booking.id }}</p>
+
+    <div class="confirmation-details">
+        <h2>{{ booking.showtime.movie.title }}</h2>
+        <p>{{ booking.showtime.start_time.strftime('%a, %d %b %Y at %I:%M %p') }}</p>
+        <p>{{ booking.showtime.screen.theater.name }} — {{ booking.showtime.screen.name }}</p>
+        <p><strong>Guest:</strong> {{ booking.user.username }}</p>
+        <p><strong>Seats:</strong> {{ booking.seat_labels() | join(', ') }}</p>
+        <p><strong>Amount:</strong> ₹{{ '%.0f'|format(booking.total_amount) }}</p>
+    </div>
+    {% else %}
+    <div class="verify-invalid">&#10007;</div>
+    <h1>Invalid Ticket</h1>
+    <p class="empty-state">This ticket is not valid. It may be cancelled or payment was not completed.</p>
+    {% endif %}
+
+    <a href="{{ url_for('movies.index') }}" class="btn btn-outline">Back to Home</a>
+</div>
+{% endblock %}

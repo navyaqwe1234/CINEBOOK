@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Select Seats{% endblock %}
+
+{% block content %}
+<div class="seat-page">
+    <div class="seat-header">
+        <h1>{{ showtime.movie.title }}</h1>
+        <p>{{ showtime.start_time.strftime('%a, %d %b %Y at %I:%M %p') }}</p>
+        <p class="meta">{{ showtime.screen.theater.name }} — {{ showtime.screen.name }} &bull; ₹{{ '%.0f'|format(showtime.price) }} per seat</p>
+    </div>
+
+    <div class="screen-label">SCREEN</div>
+
+    <div id="seat-grid"
+         class="seat-grid"
+         data-rows="{{ showtime.screen.total_rows }}"
+         data-cols="{{ showtime.screen.total_cols }}"
+         data-price="{{ showtime.price }}"
+         data-booked='{{ booked_seats | tojson }}'>
+    </div>
+
+    <div class="seat-legend">
+        <span><span class="legend-box available"></span> Available</span>
+        <span><span class="legend-box selected"></span> Selected</span>
+        <span><span class="legend-box booked"></span> Booked</span>
+    </div>
+
+    <div class="seat-summary">
+        <p>Selected: <strong id="selected-count">0</strong> seats</p>
+        <p>Total: <strong id="total-price">₹0</strong></p>
+    </div>
+
+    <form method="POST" action="{{ url_for('bookings.book', showtime_id=showtime.id) }}" id="booking-form">
+        <input type="hidden" name="seats" id="seats-input">
+        <button type="submit" class="btn btn-primary" id="book-btn" disabled>Proceed to Payment</button>
+        <a href="{{ url_for('movies.detail', movie_id=showtime.movie_id) }}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/seat-picker.js') }}"></script>
+{% endblock %}

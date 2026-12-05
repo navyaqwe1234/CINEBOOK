@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Theaters{% endblock %}
+
+{% block content %}
+<h1>Manage Theaters & Screens</h1>
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">&larr; Dashboard</a>
+
+<div class="admin-layout">
+    <section class="admin-form-section">
+        <h2>Add Theater</h2>
+        <form method="POST" class="form">
+            <input type="hidden" name="action" value="add_theater">
+            <div class="form-group">
+                <label for="name">Theater Name</label>
+                <input type="text" id="name" name="name" required placeholder="PVR Phoenix">
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" required placeholder="Lower Parel">
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" required placeholder="Mumbai">
+            </div>
+            <button type="submit" class="btn btn-primary">Add Theater</button>
+        </form>
+
+        <h2 style="margin-top: 2rem;">Add Screen</h2>
+        <form method="POST" class="form">
+            <input type="hidden" name="action" value="add_screen">
+            <div class="form-group">
+                <label for="theater_id">Theater</label>
+                <select id="theater_id" name="theater_id" required>
+                    <option value="">Select theater</option>
+                    {% for t in theaters %}
+                    <option value="{{ t.id }}">{{ t.name }} ({{ t.city }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="screen_name">Screen Name</label>
+                <input type="text" id="screen_name" name="screen_name" required placeholder="Screen 1 - IMAX">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="total_rows">Rows</label>
+                    <input type="number" id="total_rows" name="total_rows" value="8" min="1" max="26">
+                </div>
+                <div class="form-group">
+                    <label for="total_cols">Columns</label>
+                    <input type="number" id="total_cols" name="total_cols" value="10" min="1" max="20">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Screen</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Theaters & Screens</h2>
+        {% for theater in theaters %}
+        <div class="theater-block">
+            <div class="theater-header">
+                <div>
+                    <h3>{{ theater.name }}</h3>
+                    <p class="meta">{{ theater.location }}, {{ theater.city }}</p>
+                </div>
+                <form method="POST" action="{{ url_for('admin.delete_theater', theater_id=theater.id) }}" onsubmit="return confirm('Delete theater and all its screens?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Theater</button>
+                </form>
+            </div>
+            {% if theater.screens %}
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Screen</th><th>Layout</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for screen in theater.screens %}
+                    <tr>
+                        <td>{{ screen.name }}</td>
+                        <td>{{ screen.total_rows }} rows × {{ screen.total_cols }} cols</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_screen', screen_id=screen.id) }}" onsubmit="return confirm('Delete this screen?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="meta">No screens yet.</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="empty-state">No theaters yet. Add one using the form.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

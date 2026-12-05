@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<h1>My Bookings</h1>
+
+{% if bookings %}
+<div class="bookings-list">
+    {% for booking in bookings %}
+    <article class="booking-card">
+        <div>
+            <h2>{{ booking.showtime.movie.title }}</h2>
+            <p>{{ booking.showtime.start_time.strftime('%a, %d %b %Y at %I:%M %p') }}</p>
+            <p class="meta">{{ booking.showtime.screen.theater.name }} — {{ booking.showtime.screen.name }}</p>
+            <p>Seats: {{ booking.seat_labels() | join(', ') }}</p>
+        </div>
+        <div class="booking-meta">
+            <span class="badge badge-{{ booking.status }}">{{ booking.status | replace('_', ' ') }}</span>
+            <p class="price">₹{{ '%.0f'|format(booking.total_amount) }}</p>
+            <div class="booking-actions">
+                <a href="{{ url_for('bookings.confirmation', booking_id=booking.id) }}" class="btn btn-outline btn-sm">View</a>
+                {% if booking.status == 'pending_payment' %}
+                <a href="{{ url_for('bookings.payment', booking_id=booking.id) }}" class="btn btn-primary btn-sm">Pay Now</a>
+                {% endif %}
+                {% if booking.can_cancel(cancellation_hours) %}
+                <form method="POST" action="{{ url_for('bookings.cancel', booking_id=booking.id) }}" onsubmit="return confirm('Cancel this booking?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">You haven't booked any tickets yet. <a href="{{ url_for('movies.index') }}">Browse movies</a></p>
+{% endif %}
+{% endblock %}

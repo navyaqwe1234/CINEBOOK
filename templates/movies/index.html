@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Book Your Movie Tickets</h1>
+    <p>Browse latest movies, pick your showtime, and reserve seats — all in one place.</p>
+</section>
+
+<section class="search-section">
+    <form method="GET" action="{{ url_for('movies.index') }}" class="search-form">
+        <div class="search-row">
+            <input type="text" name="q" value="{{ search }}" placeholder="Search movies by title, genre..." class="search-input">
+            <select name="genre" class="search-select">
+                <option value="">All Genres</option>
+                {% for g in all_genres %}
+                <option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+            <select name="rating" class="search-select">
+                <option value="">All Ratings</option>
+                {% for r in all_ratings %}
+                <option value="{{ r }}" {% if selected_rating == r %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search or selected_genre or selected_rating %}
+            <a href="{{ url_for('movies.index') }}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+    {% if search or selected_genre or selected_rating %}
+    <p class="search-results-count">{{ movies|length }} movie(s) found</p>
+    {% endif %}
+</section>
+
+<section class="movies-grid">
+    {% for movie in movies %}
+    <article class="movie-card">
+        <div class="movie-poster">
+            {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+            {% else %}
+                <div class="poster-placeholder">{{ movie.title[0] }}</div>
+            {% endif %}
+        </div>
+        <div class="movie-info">
+            <h2>{{ movie.title }}</h2>
+            <p class="meta">{{ movie.genre }} &bull; {{ movie.duration }} min &bull; {{ movie.rating }}</p>
+            <p class="desc">{{ movie.description[:120] }}{% if movie.description|length > 120 %}...{% endif %}</p>
+            <a href="{{ url_for('movies.detail', movie_id=movie.id) }}" class="btn btn-primary">Book Now</a>
+        </div>
+    </article>
+    {% else %}
+    <p class="empty-state">No movies match your search. <a href="{{ url_for('movies.index') }}">Clear filters</a></p>
+    {% endfor %}
+</section>
+{% endblock %}

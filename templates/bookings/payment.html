@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div class="payment-card">
+    <h1>Complete Payment</h1>
+    <p class="meta">Booking #{{ booking.id }}</p>
+
+    <div class="payment-summary">
+        <h2>{{ booking.showtime.movie.title }}</h2>
+        <p>{{ booking.showtime.start_time.strftime('%a, %d %b %Y at %I:%M %p') }}</p>
+        <p>{{ booking.showtime.screen.theater.name }} — {{ booking.showtime.screen.name }}</p>
+        <p><strong>Seats:</strong> {{ booking.seat_labels() | join(', ') }}</p>
+        <p class="payment-total">Total: ₹{{ '%.0f'|format(booking.total_amount) }}</p>
+    </div>
+
+    {% if razorpay_enabled and razorpay_order %}
+    <button id="razorpay-btn" class="btn btn-primary btn-block">Pay with Razorpay</button>
+    <p class="payment-note">Secure payment powered by Razorpay</p>
+
+    <form id="razorpay-form" method="POST" action="{{ url_for('bookings.pay_verify', booking_id=booking.id) }}" style="display:none;">
+        <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+    </form>
+    {% else %}
+    <form method="POST" action="{{ url_for('bookings.pay_demo', booking_id=booking.id) }}">
+        <button type="submit" class="btn btn-primary btn-block">Pay Now (Demo Mode)</button>
+    </form>
+    <p class="payment-note">Demo mode — no real charge. Set RAZORPAY_KEY_ID in .env for live payments.</p>
+    {% endif %}
+
+    <a href="{{ url_for('bookings.seat_selection', showtime_id=booking.showtime_id) }}" class="back-link">&larr; Back to seats</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if razorpay_enabled and razorpay_order %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+    const btn = document.getElementById("razorpay-btn");
+    const form = document.getElementById("razorpay-form");
+
+    btn.addEventListener("click", function () {
+        const options = {
+            key: "{{ razorpay_key }}",
+            amount: {{ razorpay_order.amount }},
+            currency: "INR",
+            name: "CineBook",
+            description: "{{ booking.showtime.movie.title }}",
+            order_id: "{{ razorpay_order.id }}",
+            handler: function (response) {
+                document.getElementById("razorpay_order_id").value = response.razorpay_order_id;
+                document.getElementById("razorpay_payment_id").value = response.razorpay_payment_id;
+                document.getElementById("razorpay_signature").value = response.razorpay_signature;
+                form.submit();
+            },
+            prefill: {
+                name: "{{ current_user.username }}",
+                email: "{{ current_user.email }}"
+            },
+            theme: { color: "#e50914" }
+        };
+        new Razorpay(options).open();
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}
